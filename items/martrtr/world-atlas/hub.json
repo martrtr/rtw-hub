@@ -1,0 +1,22 @@
+{
+  "changes": [
+    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "World Atlas",
+  "package": {
+    "digest": "sha256:b33451cd454c90b9cf391e121f8bff6bfda1233af20e117d199feae7fd00f1b0",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.webp"
+  ],
+  "summary": "Map locations, describe places and build a lorebook for your World.",
+  "tags": [
+    "rtwkit",
+    "world",
+    "lore"
+  ],
+  "version": "0.1.0"
+}

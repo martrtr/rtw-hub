@@ -1,0 +1,22 @@
+{
+  "changes": [
+    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "Psychology",
+  "package": {
+    "digest": "sha256:ecfe9e45f4a886ee74bf36f688bd97a2aa92ea200cfc491d41c124849ac829c5",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.webp"
+  ],
+  "summary": "Explore what characters remember, how they feel and how they relate to one another.",
+  "tags": [
+    "rtwkit",
+    "characters",
+    "roleplay"
+  ],
+  "version": "0.1.0"
+}

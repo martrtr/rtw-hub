@@ -1,0 +1,22 @@
+{
+  "changes": [
+    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "Characters",
+  "package": {
+    "digest": "sha256:87e9a715e90aa32dd252e507b03792c11c896b8510c5aac0721e077b1ec4e847",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.webp"
+  ],
+  "summary": "Build a cast with names, portraits, descriptions and personalities.",
+  "tags": [
+    "rtwkit",
+    "characters",
+    "roleplay"
+  ],
+  "version": "0.1.0"
+}

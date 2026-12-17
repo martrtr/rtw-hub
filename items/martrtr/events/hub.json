@@ -1,0 +1,22 @@
+{
+  "changes": [
+    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "External Events",
+  "package": {
+    "digest": "sha256:707dd5af6e37472c7dcaee656fc1c6a3105db21d9bf73305d162b343f0661802",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.webp"
+  ],
+  "summary": "Let characters follow external events. The screenshot shows this background component in Packages.",
+  "tags": [
+    "rtwkit",
+    "events",
+    "automation"
+  ],
+  "version": "0.1.0"
+}

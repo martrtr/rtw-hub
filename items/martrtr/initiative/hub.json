@@ -1,0 +1,22 @@
+{
+  "changes": [
+    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "Initiative",
+  "package": {
+    "digest": "sha256:dfae491d3e2d31b0e825affb15a5df8777ec752b3d9d4bb64b5d368f691c13da",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.webp"
+  ],
+  "summary": "Let a timer or an event start a conversation. The screenshot shows this background component in Packages.",
+  "tags": [
+    "rtwkit",
+    "automation",
+    "chat"
+  ],
+  "version": "0.1.0"
+}

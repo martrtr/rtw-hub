@@ -1,0 +1,22 @@
+{
+  "changes": [
+    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "Tavern World Source",
+  "package": {
+    "digest": "sha256:f9cfbddc6fc00f092ebcb6765d54fd6f8e9e13a3b4f66edb1b3af93b731caa02",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.webp"
+  ],
+  "summary": "Import a Tavern character card from PNG or JSON during story setup.",
+  "tags": [
+    "rtwkit",
+    "import",
+    "characters"
+  ],
+  "version": "0.1.0"
+}

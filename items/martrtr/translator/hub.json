@@ -1,0 +1,22 @@
+{
+  "changes": [
+    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "Translator",
+  "package": {
+    "digest": "sha256:df0adf2b4601d205ea891d16c07e167d5bb1e1d1d042562d56634e876be37c64",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.webp"
+  ],
+  "summary": "Translate text with a cloud service, a local server or an AI connection.",
+  "tags": [
+    "rtwkit",
+    "language",
+    "tools"
+  ],
+  "version": "0.1.0"
+}

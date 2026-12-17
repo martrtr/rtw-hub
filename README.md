@@ -11,14 +11,26 @@ Community content for [Rintawa](https://github.com/martrtr/rintawa). This reposi
 
 The previews show the palettes in a test installation. Installing a theme requires a compatible appearance provider. An RTW import alone does not activate it.
 
+## rtwKit
+
+[Browse the listings](items/martrtr) for all 19 extensions and the Text Roleplay World template from [rtwKit dev cdd3f64](https://github.com/martrtr/rtwKit/tree/cdd3f648eb0bcf07324fd1d8dd19aeb6a629bf35). Each RTW is byte-for-byte the corresponding file from the signed recommended desktop kit. The browser shell has separate Linux and Windows builds.
+
+Update Rintawa Core first. These builds use the [WebSocket and permission APIs in dev](https://github.com/martrtr/rintawa/tree/a52207b1919744ef8eb5f7b31d6004cece572acc). Open **Packages → Hub** to browse screenshots and download a package. Select **Install** to review access for the chosen target.
+
+![RTW Hub in Packages](items/martrtr/package-manager/full-grid.png)
+
+For a new installation, choose the recommended kit in the installer. To start a story, select **Text Roleplay → Create World** and review the requested access. A standalone extension that needs background work at startup can fail to start without a prior grant. Use the recommended kit or the template for first-time setup.
+
+Hub statistics are on by default. Downloads and likes can be linked to one public pseudonym. To keep them private, turn off sharing in **Settings → Package Manager → RTW Hub** before downloading.
+
 ## Contribute
 
 New to Git? [Propose a theme](https://github.com/martrtr/rtw-hub/issues/new?template=theme.yml). Paste the colors and attach a screenshot. A maintainer can prepare the listing for review. Use only assets you have permission to publish.
 
-For a pull request, fork this repository, clone your fork and create a topic branch. Install the same CLI as CI with Rust 1.98 or later.
+For a pull request, fork this repository, clone your fork and create a topic branch. Download [rtw 0.1.1](https://github.com/martrtr/rtw-cli/releases/tag/v0.1.1) or install the same CLI as CI with Rust 1.98 or later.
 
 ```sh
-cargo install --locked --git https://github.com/martrtr/rtw-cli --rev 9bbee189cce4e02202f9f375710278c35ae0240c rtw-cli
+cargo install --locked --git https://github.com/martrtr/rtw-cli --rev fd4d88c38697d66d75404c11dd3431908e89c5c2 rtw-cli
 ```
 
 Sign in with GitHub CLI. Register your publisher once with `rtw hub claim`. Use the lowercase publisher printed by that command in place of `luna`.

@@ -1,0 +1,22 @@
+{
+  "changes": [
+    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "World discovery",
+  "package": {
+    "digest": "sha256:f750a88fe6702792a890fe62b8d54b50656ad29303c26f00fb5cc3f900760b9f",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.webp"
+  ],
+  "summary": "Review places and characters discovered in the story before adding them to your World.",
+  "tags": [
+    "rtwkit",
+    "world",
+    "characters"
+  ],
+  "version": "0.1.0"
+}

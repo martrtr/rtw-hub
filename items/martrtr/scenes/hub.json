@@ -1,0 +1,22 @@
+{
+  "changes": [
+    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "Scenes",
+  "package": {
+    "digest": "sha256:2073fff6aad0b495fd81708893b6daf57eb4faddffe34add450e5bb37482ff87",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.webp"
+  ],
+  "summary": "Create scenes and choose which characters and other World items belong in each one.",
+  "tags": [
+    "rtwkit",
+    "roleplay",
+    "world"
+  ],
+  "version": "0.1.0"
+}

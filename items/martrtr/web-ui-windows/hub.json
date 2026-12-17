@@ -1,0 +1,23 @@
+{
+  "changes": [
+    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "Web UI",
+  "package": {
+    "digest": "sha256:897485acd75246286f9618fdcaf1048ebbd17372a66c9b2e5caeb36a93fe6049",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.webp"
+  ],
+  "summary": "Open Rintawa in a browser, switch Worlds and arrange extension panels.",
+  "tags": [
+    "rtwkit",
+    "browser",
+    "interface"
+  ],
+  "version": "0.1.0",
+  "platform": "windows-x86_64"
+}
