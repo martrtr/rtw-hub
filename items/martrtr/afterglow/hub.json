@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "name": "Afterglow",
+  "version": "1.0.0",
+  "summary": "Plum surfaces, warm apricot controls and lilac dialogue for late-night sessions.",
+  "license": "CC-BY-4.0",
+  "tags": [
+    "dark",
+    "reading"
+  ],
+  "previews": [
+    "preview.webp"
+  ],
+  "changes": [
+    "First release with colors for the workspace, controls and dialogue."
+  ],
+  "package": {
+    "directory": "package"
+  }
+}

@@ -1,0 +1,50 @@
+name: Propose a color theme
+description: Share a palette without a Git checkout
+title: "[Theme] "
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Theme name
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Base mode
+      options: [dark, light]
+    validations:
+      required: true
+  - type: textarea
+    id: colors
+    attributes:
+      label: Colors
+      description: Include the background, surface, text and accent. Add other colors if you like.
+      placeholder: |
+        background #181623
+        surface #252338
+        text #f5f1ff
+        accent #ffbe94
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Description and optional screenshot
+      description: Use a clean profile with no private content. This issue is public.
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License
+      placeholder: CC-BY-4.0
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Permission
+      options:
+        - label: I can publish this work under the license above.
+          required: true

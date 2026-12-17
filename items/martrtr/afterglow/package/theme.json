@@ -1,0 +1,29 @@
+{
+  "mode": "dark",
+  "palette": {
+    "background": "#171522",
+    "surface": "#221e30",
+    "text": "#f7f1fc",
+    "muted": "#b8abc9",
+    "accent": "#ffb58c",
+    "border": "#393247",
+    "hover": "#302942",
+    "raised": "#2b263a",
+    "error": "#ff9f9f",
+    "positive": "#91daba",
+    "on-accent": "#341904",
+    "accent-hover": "#ffc9ab",
+    "accent-surface": "#482f32",
+    "selected": "#4d3644",
+    "selected-text": "#ffe9d8",
+    "border-strong": "#716183",
+    "placeholder": "#b0a1bb",
+    "selection": "#74475e",
+    "selection-text": "#fff8ef",
+    "error-surface": "#46272d",
+    "overlay": "#0a06199e",
+    "shadow": "#0b051966",
+    "roleplay-dialogue": "#f8c8ad",
+    "roleplay-emphasis": "#d3bef6"
+  }
+}

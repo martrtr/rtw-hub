@@ -1,0 +1,89 @@
+name: Catalog
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: catalog-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          path: hub
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: martrtr/rtw-cli
+          ref: 9bbee189cce4e02202f9f375710278c35ae0240c
+          path: cli
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          toolchain: stable
+          cache-workspaces: cli
+      - run: cargo build --release --locked --manifest-path cli/Cargo.toml
+      - name: Check listing ownership against the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          AUTHOR_ID: ${{ github.event.pull_request.user.id }}
+        run: cli/target/release/rtw hub check hub --base base --actor "$AUTHOR_ID" --login "$AUTHOR"
+      - name: Validate, build and render offline
+        run: |
+          cli/target/release/rtw hub check hub
+          cli/target/release/rtw hub build hub
+          cli/target/release/rtw hub preview hub
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog-preview
+          path: preview.html
+          retention-days: 7
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: checked-cli
+          path: cli/target/release/rtw
+          retention-days: 1
+
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          path: hub
+      - uses: actions/download-artifact@v4
+        with:
+          name: checked-cli
+          path: bin
+      - name: Build signed snapshot and verify against the pinned key
+        env:
+          HUB_KEY: ${{ secrets.HUB_ED25519_PEM }}
+        run: |
+          chmod +x bin/rtw
+          printf '%s\n' "$HUB_KEY" | env -u HUB_KEY bin/rtw hub build hub --sign --sequence "$GITHUB_RUN_NUMBER"
+          env -u HUB_KEY bin/rtw hub verify dist --source rtw-hub --key hub/hub.pub --minimum "$GITHUB_RUN_NUMBER"
+      - name: Publish immutable files before the index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash hub/.github/publish.sh dist
