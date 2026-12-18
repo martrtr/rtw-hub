@@ -1,29 +1,72 @@
 name: Catalog
 on:
-  pull_request:
+  pull_request_target:
     branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
 concurrency:
-  group: catalog-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: catalog-main
+  queue: max
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      base: ${{ steps.submission.outputs.base }}
     steps:
       - uses: actions/checkout@v5
         with:
+          # Only read catalog data from this tree. The CLI and workflow are pinned separately.
+          ref: ${{ github.event_name == 'pull_request_target' && format('refs/pull/{0}/merge', github.event.number) || github.sha }}
+          fetch-depth: ${{ github.event_name == 'pull_request_target' && 2 || 1 }}
           persist-credentials: false
           path: hub
-      - if: github.event_name == 'pull_request'
+      - name: Check submission scope
+        id: submission
+        if: github.event_name == 'pull_request_target'
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          base=$(git -C hub rev-parse HEAD^1)
+          if [[ $(git -C hub rev-parse HEAD^2) != "$PR_HEAD" ]]; then
+            echo 'The pull request changed before validation.' >&2
+            exit 1
+          fi
+
+          changes=$(mktemp)
+          trap 'rm -f "$changes"' EXIT
+          git -C hub diff --name-only --no-renames -z "$base" HEAD > "$changes"
+          listing=
+          while IFS= read -r -d '' path; do
+            if [[ "$path" == catalog.json ]]; then
+              continue
+            fi
+            if [[ "$path" =~ ^items/([a-z0-9][a-z0-9-]{0,63}/[a-z0-9][a-z0-9-]{0,63})/ ]]; then
+              if [[ -z "$listing" || "$listing" == "${BASH_REMATCH[1]}" ]]; then
+                listing=${BASH_REMATCH[1]}
+                continue
+              fi
+            fi
+            echo 'Automatic merge only accepts changes to one listing and its publisher registration.' >&2
+            exit 1
+          done < "$changes"
+          if [[ -z "$listing" ]]; then
+            echo 'No listing to merge.' >&2
+            exit 1
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+      - if: github.event_name == 'pull_request_target'
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ steps.submission.outputs.base }}
           path: base
           persist-credentials: false
       - uses: actions/checkout@v5
@@ -36,9 +79,10 @@ jobs:
         with:
           toolchain: stable
           cache-workspaces: cli
+          cache: ${{ github.event_name != 'pull_request_target' }}
       - run: cargo build --release --locked --manifest-path cli/Cargo.toml
       - name: Check listing ownership against the base branch
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request_target'
         env:
           AUTHOR: ${{ github.event.pull_request.user.login }}
           AUTHOR_ID: ${{ github.event.pull_request.user.id }}
@@ -53,16 +97,45 @@ jobs:
           name: catalog-preview
           path: preview.html
           retention-days: 7
-      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      - if: github.event_name != 'pull_request_target' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: checked-cli
           path: cli/target/release/rtw
           retention-days: 1
 
+  merge:
+    needs: check
+    if: github.event_name == 'pull_request_target' && !github.event.pull_request.draft
+    permissions:
+      contents: write
+      pull-requests: read
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Merge the checked submission and publish the catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          CHECKED_BASE: ${{ needs.check.outputs.base }}
+        run: |
+          pr="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
+          current=$(gh api "$pr")
+          if ! jq -e --arg head "$PR_HEAD" --arg base "$CHECKED_BASE" \
+            '.state == "open" and .draft == false and .head.sha == $head and .base.ref == "main" and .base.sha == $base' \
+            <<< "$current" > /dev/null; then
+            echo 'The pull request or its base changed after validation. Rerun Catalog to check it again.'
+            exit 1
+          fi
+          gh api --method PUT "$pr/merge" -f sha="$PR_HEAD" -f merge_method=squash | jq -e '.merged == true'
+          # A merge performed with GITHUB_TOKEN does not trigger the push workflow.
+          gh workflow run catalog.yml --repo "$GITHUB_REPOSITORY" --ref main
+
   publish:
     needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request_target' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
     runs-on: ubuntu-latest

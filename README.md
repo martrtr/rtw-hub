@@ -1,6 +1,6 @@
 # RTW Hub
 
-Community content for [Rintawa](https://github.com/martrtr/rintawa). This repository holds the reviewed sources. The [rtw command](https://github.com/martrtr/rtw-cli) builds the catalog used by clients.
+Community content for [Rintawa](https://github.com/martrtr/rintawa). This repository holds the catalog sources. The [rtw command](https://github.com/martrtr/rtw-cli) builds the catalog used by clients.
 
 | [Afterglow](items/martrtr/afterglow) | [Sea Glass](items/martrtr/sea-glass) |
 | --- | --- |
@@ -54,7 +54,7 @@ git commit -m "Add Twilight"
 rtw hub submit items/luna/twilight --publish
 ```
 
-Only the final command pushes your branch and opens a pull request. You can also open it yourself on GitHub. Submit one listing per PR. Existing publishers keep their numeric account IDs after a username change. Ownership transfers, withdrawals and changes to the catalog itself need separate maintainer review. Merging requires human review. No package scripts run during catalog checks.
+Only the final command pushes your branch and opens a pull request. You can also open it yourself on GitHub. Submit one listing per PR. Once Catalog CI passes, GitHub automatically merges the submission and starts publishing the signed catalog. Existing publishers keep their numeric account IDs after a username change. Ownership transfers, withdrawals and changes to the catalog itself need separate maintainer review. No package scripts run during catalog checks.
 
 ## Listing format
 
