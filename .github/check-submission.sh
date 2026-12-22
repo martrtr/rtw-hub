@@ -36,6 +36,11 @@ while IFS= read -r submission; do
         echo "PR #$number changed. It will be checked again."
         continue
     fi
+    # The merge commit preserves history, so workflow edits must be absent there too.
+    if [[ -n $(git -C base rev-list -1 --full-history "$base_sha..$head" -- .github/workflows) ]]; then
+        echo "PR #$number contains workflow changes in its commit history."
+        continue
+    fi
     if ! tree=$(git -C base merge-tree --write-tree "$base_sha" "$head"); then
         echo "PR #$number does not merge cleanly into main. It will be checked again."
         continue

@@ -72,9 +72,12 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-      pull-requests: write
+      pull-requests: read
     steps:
-      - name: Squash merge the checked head
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Merge the checked Git tree
         env:
           GH_TOKEN: ${{ github.token }}
           SUBMISSION: ${{ needs.check.outputs.submission }}
@@ -82,22 +85,25 @@ jobs:
           number=$(jq -er '.number' <<< "$SUBMISSION")
           head=$(jq -er '.head' <<< "$SUBMISSION")
           base=$(jq -er '.base' <<< "$SUBMISSION")
-          pr="repos/$GITHUB_REPOSITORY/pulls/$number"
-          current=$(gh api "$pr")
-          live_base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
-          if [[ "$live_base" != "$base" ]] || ! jq -e --arg head "$head" \
-            '.state == "open" and .draft == false and .head.sha == $head and .base.ref == "main"' \
-            <<< "$current" >/dev/null; then
-            echo 'The PR or its base changed. The next run will recheck it.'
+          tree=$(jq -er '.tree' <<< "$SUBMISSION")
+          git fetch --no-tags origin "refs/pull/$number/head"
+          if [[ $(git rev-parse FETCH_HEAD) != "$head" ]]; then
+            echo 'The PR head changed. The next run will recheck it.'
             exit 0
           fi
-          echo "Merging PR #$number at $head against $base"
-          merged=$(gh api --method PUT "$pr/merge" -f sha="$head" -f merge_method=squash |
-            jq -er 'select(.merged == true) | .sha')
-          tree=$(jq -er .tree <<< "$SUBMISSION")
-          result=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$merged")
-          jq -e --arg tree "$tree" --arg base "$base" \
-            '.tree.sha == $tree and [.parents[].sha] == [$base]' <<< "$result"
+          [[ $(git merge-tree --write-tree "$base" "$head") == "$tree" ]]
+          merge=$(git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit-tree "$tree" -p "$base" -p "$head" -m "Merge Hub submission #$number")
+          current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number")
+          if ! jq -e --arg head "$head" \
+            '.state == "open" and .draft == false and .head.sha == $head and .base.ref == "main"' \
+            <<< "$current" >/dev/null; then
+            echo 'The PR changed. The next run will recheck it.'
+            exit 0
+          fi
+          # The commit directly extends the checked base. The lease rejects any base change.
+          git push --force-with-lease="refs/heads/main:$base" origin "$merge:refs/heads/main"
 
   prepare:
     needs: merge
