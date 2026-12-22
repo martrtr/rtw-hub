@@ -72,7 +72,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-      pull-requests: read
+      pull-requests: write
     steps:
       - name: Squash merge the checked head
         env:
@@ -91,6 +91,7 @@ jobs:
             echo 'The PR or its base changed. The next run will recheck it.'
             exit 0
           fi
+          echo "Merging PR #$number at $head against $base"
           merged=$(gh api --method PUT "$pr/merge" -f sha="$head" -f merge_method=squash |
             jq -er 'select(.merged == true) | .sha')
           tree=$(jq -er .tree <<< "$SUBMISSION")
