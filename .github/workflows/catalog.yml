@@ -1,11 +1,11 @@
 name: Catalog
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review]
+  schedule:
+    - cron: '3-58/5 * * * *'
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
 defaults:
@@ -13,129 +13,197 @@ defaults:
     shell: bash
 concurrency:
   group: catalog-main
-  queue: max
 
 jobs:
   check:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
-      base: ${{ steps.submission.outputs.base }}
+      submission: ${{ steps.check.outputs.submission }}
     steps:
-      - uses: actions/checkout@v5
-        with:
-          # Only read catalog data from this tree. The CLI and workflow are pinned separately.
-          ref: ${{ github.event_name == 'pull_request_target' && format('refs/pull/{0}/merge', github.event.number) || github.sha }}
-          fetch-depth: ${{ github.event_name == 'pull_request_target' && 2 || 1 }}
-          persist-credentials: false
-          path: hub
-      - name: Check submission scope
-        id: submission
-        if: github.event_name == 'pull_request_target'
+      - name: Find open submissions
+        id: list
         env:
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          base=$(git -C hub rev-parse HEAD^1)
-          if [[ $(git -C hub rev-parse HEAD^2) != "$PR_HEAD" ]]; then
-            echo 'The pull request changed before validation.' >&2
-            exit 1
-          fi
-
-          changes=$(mktemp)
-          trap 'rm -f "$changes"' EXIT
-          git -C hub diff --name-only --no-renames -z "$base" HEAD > "$changes"
-          listing=
-          while IFS= read -r -d '' path; do
-            if [[ "$path" == catalog.json ]]; then
-              continue
-            fi
-            if [[ "$path" =~ ^items/([a-z0-9][a-z0-9-]{0,63}/[a-z0-9][a-z0-9-]{0,63})/ ]]; then
-              if [[ -z "$listing" || "$listing" == "${BASH_REMATCH[1]}" ]]; then
-                listing=${BASH_REMATCH[1]}
-                continue
-              fi
-            fi
-            echo 'Automatic merge only accepts changes to one listing and its publisher registration.' >&2
-            exit 1
-          done < "$changes"
-          if [[ -z "$listing" ]]; then
-            echo 'No listing to merge.' >&2
-            exit 1
-          fi
-          echo "base=$base" >> "$GITHUB_OUTPUT"
-      - if: github.event_name == 'pull_request_target'
+          prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&sort=created&direction=asc&per_page=100" |
+            jq -cs '[.[][] | select(.draft == false) | {number, head: .head.sha, actor: .user.id, login: .user.login}]')
+          echo "prs=$prs" >> "$GITHUB_OUTPUT"
+      - if: steps.list.outputs.prs != '[]'
         uses: actions/checkout@v5
         with:
-          ref: ${{ steps.submission.outputs.base }}
-          path: base
           persist-credentials: false
-      - uses: actions/checkout@v5
+      - if: steps.list.outputs.prs != '[]'
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+          path: base
+      - if: steps.list.outputs.prs != '[]'
+        uses: actions/checkout@v5
         with:
           repository: martrtr/rtw-cli
           ref: fd4d88c38697d66d75404c11dd3431908e89c5c2
           path: cli
           persist-credentials: false
-      - uses: actions-rust-lang/setup-rust-toolchain@v2
+      - if: steps.list.outputs.prs != '[]'
+        uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
           toolchain: stable
-          cache-workspaces: cli
-          cache: ${{ github.event_name != 'pull_request_target' }}
-      - run: cargo build --release --locked --manifest-path cli/Cargo.toml
-      - name: Check listing ownership against the base branch
-        if: github.event_name == 'pull_request_target'
+          cache: false
+      - if: steps.list.outputs.prs != '[]'
+        run: cargo build --release --locked --manifest-path cli/Cargo.toml
+      - name: Validate an open submission against current main
+        id: check
+        if: steps.list.outputs.prs != '[]'
         env:
-          AUTHOR: ${{ github.event.pull_request.user.login }}
-          AUTHOR_ID: ${{ github.event.pull_request.user.id }}
-        run: cli/target/release/rtw hub check hub --base base --actor "$AUTHOR_ID" --login "$AUTHOR"
-      - name: Validate, build and render offline
+          SUBMISSIONS: ${{ steps.list.outputs.prs }}
+        run: bash .github/check-submission.sh
+
+  merge:
+    needs: check
+    if: needs.check.outputs.submission != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Squash merge the checked head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUBMISSION: ${{ needs.check.outputs.submission }}
         run: |
-          cli/target/release/rtw hub check hub
-          cli/target/release/rtw hub build hub
+          number=$(jq -er '.number' <<< "$SUBMISSION")
+          head=$(jq -er '.head' <<< "$SUBMISSION")
+          base=$(jq -er '.base' <<< "$SUBMISSION")
+          pr="repos/$GITHUB_REPOSITORY/pulls/$number"
+          current=$(gh api "$pr")
+          if ! jq -e --arg head "$head" --arg base "$base" \
+            '.state == "open" and .draft == false and .head.sha == $head and .base.ref == "main" and .base.sha == $base' \
+            <<< "$current" >/dev/null; then
+            echo 'The PR or its base changed. The next run will recheck it.'
+            exit 0
+          fi
+          gh api --method PUT "$pr/merge" -f sha="$head" -f merge_method=squash | jq -e '.merged == true'
+
+  prepare:
+    needs: merge
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      revision: ${{ steps.catalog.outputs.revision }}
+    steps:
+      - name: Find unpublished main revision
+        id: catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          revision=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
+          tag=$(jq -er .tag_name <<< "$latest")
+          published=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
+          if [[ "$revision" == "$published" ]] && jq -e '.assets[] | select(.name == "index.json" and .state == "uploaded")' <<< "$latest" >/dev/null; then
+            echo "Catalog already published at $revision"
+          else
+            [[ "$tag" =~ ^snapshot-([0-9]+)$ ]]
+            (( GITHUB_RUN_NUMBER > BASH_REMATCH[1] ))
+            echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.catalog.outputs.revision != ''
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.catalog.outputs.revision }}
+          persist-credentials: false
+          path: hub
+      - if: steps.catalog.outputs.revision != ''
+        uses: actions/checkout@v5
+        with:
+          repository: martrtr/rtw-cli
+          ref: fd4d88c38697d66d75404c11dd3431908e89c5c2
+          path: cli
+          persist-credentials: false
+      - if: steps.catalog.outputs.revision != ''
+        uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          toolchain: stable
+          cache: false
+      - name: Build unsigned catalog and offline preview
+        if: steps.catalog.outputs.revision != ''
+        run: |
+          cargo build --release --locked --manifest-path cli/Cargo.toml
+          for publisher in hub/items/*; do
+            jq -e --arg owner "${publisher##*/}" '.publishers[$owner] > 0' hub/catalog.json >/dev/null
+          done
+          cli/target/release/rtw hub build hub --sequence "$GITHUB_RUN_NUMBER"
           cli/target/release/rtw hub preview hub
-      - uses: actions/upload-artifact@v4
+          jq -er '.manifest' dist/index.json | base64 --decode > manifest.json
+          jq -e --argjson sequence "$GITHUB_RUN_NUMBER" \
+            '.format == 1 and .source == "rtw-hub" and .channel == "main" and .sequence == $sequence' manifest.json >/dev/null
+          rm dist/index.json
+      - if: steps.catalog.outputs.revision != ''
+        uses: actions/upload-artifact@v4
         with:
           name: catalog-preview
           path: preview.html
           retention-days: 7
-      - if: github.event_name != 'pull_request_target' && github.ref == 'refs/heads/main'
+      - if: steps.catalog.outputs.revision != ''
         uses: actions/upload-artifact@v4
         with:
-          name: checked-cli
-          path: cli/target/release/rtw
-          retention-days: 1
+          name: catalog-objects
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+      - if: steps.catalog.outputs.revision != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalog-manifest
+          path: manifest.json
+          if-no-files-found: error
+          retention-days: 7
 
-  merge:
-    needs: check
-    if: github.event_name == 'pull_request_target' && !github.event.pull_request.draft
-    permissions:
-      contents: write
-      pull-requests: read
-      actions: write
+  sign:
+    needs: prepare
+    if: needs.prepare.outputs.revision != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Merge the checked submission and publish the catalog
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prepare.outputs.revision }}
+          sparse-checkout: hub.pub
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalog-manifest
+      - name: Sign the manifest and verify the pinned public key
         env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.number }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          CHECKED_BASE: ${{ needs.check.outputs.base }}
+          HUB_KEY: ${{ secrets.HUB_ED25519_PEM }}
         run: |
-          pr="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
-          current=$(gh api "$pr")
-          if ! jq -e --arg head "$PR_HEAD" --arg base "$CHECKED_BASE" \
-            '.state == "open" and .draft == false and .head.sha == $head and .base.ref == "main" and .base.sha == $base' \
-            <<< "$current" > /dev/null; then
-            echo 'The pull request or its base changed after validation. Rerun Catalog to check it again.'
-            exit 1
-          fi
-          gh api --method PUT "$pr/merge" -f sha="$PR_HEAD" -f merge_method=squash | jq -e '.merged == true'
-          # A merge performed with GITHUB_TOKEN does not trigger the push workflow.
-          gh workflow run catalog.yml --repo "$GITHUB_REPOSITORY" --ref main
+          # SubjectPublicKeyInfo header for a raw 32-byte Ed25519 public key.
+          { printf '\x30\x2a\x30\x05\x06\x03\x2b\x65\x70\x03\x21\x00'; base64 --decode hub.pub; } > public.der
+          env -u HUB_KEY openssl pkeyutl -sign -rawin -inkey <(printf '%s\n' "$HUB_KEY") \
+            -in manifest.json -out signature
+          unset HUB_KEY
+          openssl pkeyutl -verify -rawin -pubin -keyform DER -inkey public.der \
+            -in manifest.json -sigfile signature
+          jq -n --arg manifest "$(base64 -w0 manifest.json)" --arg signature "$(base64 -w0 signature)" \
+            '{manifest: $manifest, signature: $signature}' > index.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-index
+          path: index.json
+          if-no-files-found: error
+          retention-days: 7
 
   publish:
-    needs: check
-    if: github.event_name != 'pull_request_target' && github.ref == 'refs/heads/main'
+    needs: [prepare, sign]
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -144,19 +212,16 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          path: hub
       - uses: actions/download-artifact@v4
         with:
-          name: checked-cli
-          path: bin
-      - name: Build signed snapshot and verify against the pinned key
-        env:
-          HUB_KEY: ${{ secrets.HUB_ED25519_PEM }}
-        run: |
-          chmod +x bin/rtw
-          printf '%s\n' "$HUB_KEY" | env -u HUB_KEY bin/rtw hub build hub --sign --sequence "$GITHUB_RUN_NUMBER"
-          env -u HUB_KEY bin/rtw hub verify dist --source rtw-hub --key hub/hub.pub --minimum "$GITHUB_RUN_NUMBER"
-      - name: Publish immutable files before the index
+          name: catalog-objects
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-index
+          path: dist
+      - name: Publish content-addressed files before the signed index
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash hub/.github/publish.sh dist
+          CATALOG_REVISION: ${{ needs.prepare.outputs.revision }}
+        run: bash .github/publish.sh dist

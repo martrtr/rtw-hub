@@ -54,7 +54,7 @@ git commit -m "Add Twilight"
 rtw hub submit items/luna/twilight --publish
 ```
 
-Only the final command pushes your branch and opens a pull request. You can also open it yourself on GitHub. Submit one listing per PR. Once Catalog CI passes, GitHub automatically merges the submission and starts publishing the signed catalog. Existing publishers keep their numeric account IDs after a username change. Ownership transfers, withdrawals and changes to the catalog itself need separate maintainer review. No package scripts run during catalog checks.
+Only the final command pushes your branch and opens a pull request. You can also open it yourself on GitHub. Submit one listing per PR. Catalog checks open submissions from `main` every five minutes. It automatically merges a checked submission and publishes the signed catalog. The next run rechecks submissions that changed and retries pending publication. Existing publishers keep their numeric account IDs after a username change. Ownership transfers, withdrawals and changes to the catalog itself need separate maintainer review. No package scripts run during catalog checks.
 
 ## Listing format
 
