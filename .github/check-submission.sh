@@ -28,31 +28,36 @@ while IFS= read -r submission; do
     head=$(jq -er .head <<< "$submission")
     actor=$(jq -er .actor <<< "$submission")
     login=$(jq -er .login <<< "$submission")
-    if ! git -C base fetch --no-tags origin "refs/pull/$number/merge"; then
-        echo "PR #$number has no available merge ref. It will be checked again."
+    if ! git -C base fetch --no-tags origin "refs/pull/$number/head"; then
+        echo "PR #$number has no available head. It will be checked again."
         continue
     fi
-    merge=$(git -C base rev-parse FETCH_HEAD)
-    if [[ $(git -C base show -s --format=%P "$merge") != "$base_sha $head" ]]; then
-        echo "PR #$number or main changed. It will be checked again."
+    if [[ $(git -C base rev-parse FETCH_HEAD) != "$head" ]]; then
+        echo "PR #$number changed. It will be checked again."
         continue
     fi
-    if ! check_scope "$merge"; then
+    if ! tree=$(git -C base merge-tree --write-tree "$base_sha" "$head"); then
+        echo "PR #$number does not merge cleanly into main. It will be checked again."
+        continue
+    fi
+    if ! check_scope "$tree"; then
         echo "PR #$number must only change one listing and its publisher registration."
         continue
     fi
 
-    # Check the synthetic merge tree as data using the pinned CLI from outside that tree.
-    git -C base worktree add --quiet --detach "$candidate" "$merge"
+    # Check the proposed merge tree as data using the pinned CLI outside that tree.
+    mkdir "$candidate"
+    GIT_INDEX_FILE="$temp/index" git -C base read-tree "$tree"
+    GIT_INDEX_FILE="$temp/index" git -C base checkout-index --all --prefix="$candidate/"
     if cli/target/release/rtw hub check "$candidate" --base base --actor "$actor" --login "$login" > "$temp/check.log" 2>&1 &&
         cli/target/release/rtw hub build "$candidate" --out "$candidate-dist" >> "$temp/check.log" 2>&1; then
         sed 's/^/rtw: /' "$temp/check.log"
-        checked=$(jq -cn --argjson number "$number" --arg head "$head" --arg base "$base_sha" '{number: $number, head: $head, base: $base}')
+        checked=$(jq -cn --argjson number "$number" --arg head "$head" --arg base "$base_sha" --arg tree "$tree" '{number: $number, head: $head, base: $base, tree: $tree}')
         echo "submission=$checked" >> "$GITHUB_OUTPUT"
         echo "Checked PR #$number at $head against $base_sha."
         exit 0
     fi
     sed 's/^/rtw: /' "$temp/check.log"
-    git -C base worktree remove --force "$candidate"
+    rm -rf "$candidate"
     echo "PR #$number failed validation. It will be checked again."
 done < <(jq -c '.[]' <<< "$SUBMISSIONS")

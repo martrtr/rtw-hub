@@ -41,6 +41,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           ref: main
+          fetch-depth: 0
           persist-credentials: false
           path: base
       - if: steps.list.outputs.prs != '[]'
@@ -83,13 +84,19 @@ jobs:
           base=$(jq -er '.base' <<< "$SUBMISSION")
           pr="repos/$GITHUB_REPOSITORY/pulls/$number"
           current=$(gh api "$pr")
-          if ! jq -e --arg head "$head" --arg base "$base" \
-            '.state == "open" and .draft == false and .head.sha == $head and .base.ref == "main" and .base.sha == $base' \
+          live_base=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$live_base" != "$base" ]] || ! jq -e --arg head "$head" \
+            '.state == "open" and .draft == false and .head.sha == $head and .base.ref == "main"' \
             <<< "$current" >/dev/null; then
             echo 'The PR or its base changed. The next run will recheck it.'
             exit 0
           fi
-          gh api --method PUT "$pr/merge" -f sha="$head" -f merge_method=squash | jq -e '.merged == true'
+          merged=$(gh api --method PUT "$pr/merge" -f sha="$head" -f merge_method=squash |
+            jq -er 'select(.merged == true) | .sha')
+          tree=$(jq -er .tree <<< "$SUBMISSION")
+          result=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$merged")
+          jq -e --arg tree "$tree" --arg base "$base" \
+            '.tree.sha == $tree and [.parents[].sha] == [$base]' <<< "$result"
 
   prepare:
     needs: merge
