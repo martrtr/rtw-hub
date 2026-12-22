@@ -176,7 +176,7 @@ jobs:
 
   sign:
     needs: prepare
-    if: needs.prepare.outputs.revision != ''
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.revision != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -211,6 +211,7 @@ jobs:
 
   publish:
     needs: [prepare, sign]
+    if: ${{ !cancelled() && needs.sign.result == 'success' }}
     permissions:
       contents: write
     runs-on: ubuntu-latest
