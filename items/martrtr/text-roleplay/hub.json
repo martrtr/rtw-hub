@@ -1,12 +1,12 @@
 {
   "changes": [
-    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+    "Refresh Text Roleplay for the Web Runtime shipped with rtwKit dev db2d92c. Update Web Runtime in General before creating a World with this template."
   ],
   "format": 1,
   "license": "GPL-3.0-only",
   "name": "Text Roleplay",
   "package": {
-    "digest": "sha256:4f93f330eb7088304d232dc80a0d8477388d60d3c12146dd2e94aca4f906b944",
+    "digest": "sha256:31408a8ef7471286dbde06c31b9089f06f2e2190c899f08e2f61f67763edc916",
     "file": "package.rtw"
   },
   "previews": [
@@ -18,5 +18,5 @@
     "roleplay",
     "world"
   ],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }
