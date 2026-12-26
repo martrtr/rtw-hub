@@ -1,12 +1,13 @@
 {
   "changes": [
-    "Refresh Text Roleplay for the Web Runtime shipped with rtwKit dev db2d92c. Update Web Runtime in General before creating a World with this template."
+    "Align Translator and AI Provider with the signed rtwKit dev build bdb7e6f. Update General in Packages before creating a World.",
+    "Translate all imported greetings by default. Pause a translation to change languages or choose different fields."
   ],
   "format": 1,
   "license": "GPL-3.0-only",
   "name": "Text Roleplay",
   "package": {
-    "digest": "sha256:31408a8ef7471286dbde06c31b9089f06f2e2190c899f08e2f61f67763edc916",
+    "digest": "sha256:9b28b46c375f7b73bf816222e6fd35b25932f03b987fc4054ecb315a10b92b63",
     "file": "package.rtw"
   },
   "previews": [
@@ -18,5 +19,5 @@
     "roleplay",
     "world"
   ],
-  "version": "0.1.1"
+  "version": "0.1.2"
 }
