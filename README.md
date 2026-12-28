@@ -81,3 +81,5 @@ rtw hub verify snapshot --key hub.pub --source rtw-hub --channel main --minimum 
 Clients verify Ed25519 over the decoded bytes of the Base64 `manifest` before reading JSON. Check source, channel and sequence against the highest previously accepted sequence. Each page and asset has a digest, size in bytes and filename. Resolve filenames relative to `https://github.com/martrtr/rtw-hub/releases/download/objects/`. Recheck every file, including previews, before use. A valid signature authenticates the catalog. Review permissions and native code separately.
 
 Content licenses are specified per item. Credit the publisher and link to the original listing.
+
+<!-- Wake Catalog smoke test. -->
