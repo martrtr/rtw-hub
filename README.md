@@ -76,6 +76,8 @@ The signed catalog can retain up to five earlier builds of a listing, newest fir
 
 For extensions, `history[].contracts` records the declaration from the signed catalog for that exact build. Publication can omit older declarations to fit catalog size limits. A missing declaration means the dependencies are unknown. An empty declaration means the author listed no required contracts.
 
+For World templates, the CLI derives the optional `worldExtensions` list from enabled components in the current archive. Each entry pairs an extension manifest ID (`subject`) with an embedded build (`digest`). The catalog counts each build once and excludes disabled slots, unused archives and Host prerequisites. If the full set cannot be identified or does not fit, the list is absent. An empty list means there are no enabled extensions. Do not add this field to `hub.json`.
+
 Maintainers can withdraw exact digests in the optional top-level `"withdrawn": ["sha256:…"]` array in `catalog.json`. A withdrawn digest cannot be current and is removed from history. Removing a listing ends its history. Withdrawals remove authorization from the new catalog and leave stored archives and existing installations in place.
 
 The local index is unsigned. Production publishes immutable objects by SHA-256 before releasing the signed root. Download the latest `index.json` and referenced files into one directory. Pin the [public key](hub.pub) through an independent trusted channel first. Use the [CLI revision pinned by Catalog](.github/workflows/catalog.yml) or later to verify snapshots containing earlier builds.
