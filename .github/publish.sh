@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Keep stable object URLs across catalog versions. Release the root last.
 set -euo pipefail
+pages=$(bash "$(dirname -- "${BASH_SOURCE[0]}")/catalog-pages.sh" "$1/index.json" "$GITHUB_RUN_NUMBER")
 cd "$1"
 export GH_REPO="$GITHUB_REPOSITORY"
 api="repos/$GH_REPO"
@@ -10,6 +11,22 @@ current() {
     head=$(gh api "$api/branches/main" --jq .commit.sha) || exit 1
     [[ "$head" == "$CATALOG_REVISION" ]]
 }
+check_predecessor() {
+    local latest
+    latest=$(gh api "$api/releases/latest" --jq .tag_name)
+    [[ "$latest" =~ ^snapshot-([1-9][0-9]{0,14})$ ]]
+    if (( GITHUB_RUN_NUMBER < BASH_REMATCH[1] )); then
+        echo "Superseded by $latest"
+        exit 0
+    fi
+    if [[ "$latest" != "$tag" ]]; then
+        if [[ "$latest" != "snapshot-$PREVIOUS_SEQUENCE" ||
+            $(gh api "$api/commits/$latest" --jq .sha) != "$PREVIOUS_REVISION" ]]; then
+            echo "The previously published snapshot changed. Rebuild the catalog." >&2
+            exit 1
+        fi
+    fi
+}
 if ! current; then echo "Superseded by a newer commit"; exit 0; fi
 
 if ! gh release view objects >/dev/null 2>&1; then
@@ -18,8 +35,29 @@ if ! gh release view objects >/dev/null 2>&1; then
 fi
 id=$(gh api "$api/releases/tags/objects" --jq .id)
 state=$(mktemp)
-trap 'rm -f "$state"' EXIT
+history=$(mktemp)
+trap 'rm -f "$state" "$history"' EXIT
 gh api --paginate "$api/releases/$id/assets?per_page=100" | jq -cs 'add' > "$state"
+while IFS=$'\t' read -r file digest bytes; do
+    hash=$(sha256sum -- "$file")
+    [[ "sha256:${hash%% *}" == "$digest" && $(wc -c < "$file") -eq "$bytes" ]]
+    jq -c '.[] | (.history // [])[] | .file' "$file"
+done <<< "$pages" > "$history"
+jq -ne --slurpfile history "$history" --slurpfile state "$state" '
+    ($state[0] | map({key: .name, value: .}) | from_entries) as $objects
+    | all($history[];
+        . as $file
+        | if (.digest | test("\\Asha256:[0-9a-f]{64}\\z"))
+            and .file == (.digest[7:] + ".rtw")
+            and (.bytes | type == "number" and . == floor and . >= 1 and . <= 268435456)
+          then $objects[$file.file] as $asset
+            | if $asset.state == "uploaded" and $asset.digest == $file.digest and $asset.size == $file.bytes
+              then true
+              else error("Missing or mismatched historical archive: " + $file.file)
+              end
+          else error("Invalid historical archive descriptor")
+          end)
+' >/dev/null
 for path in *; do
     [[ "$path" != index.json ]] || continue
     digest="sha256:${path%%.*}"
@@ -38,18 +76,14 @@ for path in *; do
     [[ $(jq -er '.digest' <<< "$asset") == "$digest" ]] || { echo "Remote digest mismatch for $path" >&2; exit 1; }
 done
 
-latest=$(gh api "$api/releases/latest" --jq .tag_name)
-[[ "$latest" =~ ^snapshot-([0-9]+)$ ]]
-if (( GITHUB_RUN_NUMBER < BASH_REMATCH[1] )); then
-    echo "Superseded by $latest"
-    exit 0
-fi
+check_predecessor
 if ! current; then echo "Superseded by a newer commit"; exit 0; fi
 
 if release=$(gh release view "$tag" --json isDraft,targetCommitish); then
     if [[ $(jq -r .isDraft <<< "$release") == true ]]; then
         [[ $(jq -r .targetCommitish <<< "$release") == "$CATALOG_REVISION" ]]
         gh release upload "$tag" index.json --clobber
+        check_predecessor
         if ! current; then echo "Superseded by a newer commit"; exit 0; fi
         gh release edit "$tag" --draft=false --latest
     else
