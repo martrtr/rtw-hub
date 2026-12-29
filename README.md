@@ -74,6 +74,8 @@ rtw hub preview --out gallery.html
 
 The signed catalog can retain up to five earlier builds of a listing, newest first. Publication derives history from the previous published snapshot when the listing, package identity and publisher's numeric account ID are unchanged. Earlier builds can be downloaded manually, including rebuilds with the same version. Authors submit only the current build.
 
+For extensions, `history[].contracts` records the declaration from the signed catalog for that exact build. Publication can omit older declarations to fit catalog size limits. A missing declaration means the dependencies are unknown. An empty declaration means the author listed no required contracts.
+
 Maintainers can withdraw exact digests in the optional top-level `"withdrawn": ["sha256:…"]` array in `catalog.json`. A withdrawn digest cannot be current and is removed from history. Removing a listing ends its history. Withdrawals remove authorization from the new catalog and leave stored archives and existing installations in place.
 
 The local index is unsigned. Production publishes immutable objects by SHA-256 before releasing the signed root. Download the latest `index.json` and referenced files into one directory. Pin the [public key](hub.pub) through an independent trusted channel first. Use the [CLI revision pinned by Catalog](.github/workflows/catalog.yml) or later to verify snapshots containing earlier builds.

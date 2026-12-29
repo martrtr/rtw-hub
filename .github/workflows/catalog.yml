@@ -15,7 +15,7 @@ concurrency:
   group: catalog-main
 
 env:
-  RTW_CLI_REV: 1803552bafc052055d3a07953dd34653d303f560
+  RTW_CLI_REV: 41ecadada9058110033cd8ebd40172ec074d4408
 
 jobs:
   check:
