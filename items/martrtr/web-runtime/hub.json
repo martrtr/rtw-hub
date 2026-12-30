@@ -1,12 +1,13 @@
 {
   "changes": [
-    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+    "Supports the Orbit interface and the panel layout supplied by each World.",
+    "Built with rtwKit dev 032506b. Update Rintawa Core to dev 3190d11 or a compatible build first."
   ],
   "format": 1,
   "license": "GPL-3.0-only",
   "name": "rtwKit Web Runtime",
   "package": {
-    "digest": "sha256:4361572de928800a5a0c5ebc03868ac7cdc8ceb66eb4110526fdf734a210ad81",
+    "digest": "sha256:f4b4c97a7497ce1f3f3ececc536ee2687c242a4abc603a37615805dea07ccbc3",
     "file": "package.rtw"
   },
   "previews": [
