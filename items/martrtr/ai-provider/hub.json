@@ -1,12 +1,13 @@
 {
   "changes": [
-    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+    "Declares rintawa.inference.text@2 so Packages can find this provider when resolving dependencies.",
+    "Built with rtwKit dev 032506b. Update Rintawa Core to dev 3190d11 or a compatible build first."
   ],
   "format": 1,
   "license": "GPL-3.0-only",
   "name": "AI Provider",
   "package": {
-    "digest": "sha256:3b858b7206d5ccbdccc869be4a79d575bd254e7f323439a97efe629fc9a7d790",
+    "digest": "sha256:fb255945efb225eca7d691a7d71b4332d05020ba058a2ff464941649d523a33d",
     "file": "package.rtw"
   },
   "previews": [
