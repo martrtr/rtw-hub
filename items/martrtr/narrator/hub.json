@@ -1,12 +1,13 @@
 {
   "changes": [
-    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+    "Declares the Narrator and roleplay workflow contracts. Requires Characters, Chat and Scenes in the same World.",
+    "Built with rtwKit dev 032506b. Update Rintawa Core to dev 3190d11 or a compatible build first."
   ],
   "format": 1,
   "license": "GPL-3.0-only",
   "name": "Narrator",
   "package": {
-    "digest": "sha256:52c58b4a8fdf05e3a550317da7dd8ddf412cecfe492592eeb115987e0da7e28e",
+    "digest": "sha256:06cf2606cbd2759cc8708ab71768c8c0c83604b66d2f886ce17fc1f9c5c660f5",
     "file": "package.rtw"
   },
   "previews": [
