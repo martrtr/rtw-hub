@@ -1,12 +1,13 @@
 {
   "changes": [
-    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+    "Open Hub and Manage directly from the Orbit home screen. Review the native browser launcher before using it.",
+    "Built with rtwKit dev 032506b. Update Rintawa Core to dev 3190d11 or a compatible build first."
   ],
   "format": 1,
   "license": "GPL-3.0-only",
   "name": "Web UI",
   "package": {
-    "digest": "sha256:897485acd75246286f9618fdcaf1048ebbd17372a66c9b2e5caeb36a93fe6049",
+    "digest": "sha256:8dd43c528698de68fbdd92189c61cdad98fee3a3c34fd51176a5965cff88b708",
     "file": "package.rtw"
   },
   "previews": [
