@@ -1,0 +1,23 @@
+{
+  "changes": [
+    "Adds the workspace used by the Text Roleplay template. Install in a World to manage its panels.",
+    "Built with rtwKit dev 032506b. Update Rintawa Core to dev 3190d11 or a compatible build first."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "World UI",
+  "package": {
+    "digest": "sha256:689293f5eb4d796aedffe735b9c529f706c9ea5d4d9b7276e2518b092a10d3d2",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.png"
+  ],
+  "summary": "Use tabs and gestures to switch panels in a World. The screenshot shows the navigation bar above the Text Roleplay setup.",
+  "tags": [
+    "rtwkit",
+    "world",
+    "interface"
+  ],
+  "version": "0.1.0"
+}
