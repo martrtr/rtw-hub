@@ -1,12 +1,13 @@
 {
   "changes": [
-    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+    "Declares rintawa.execution@3 so Packages can find this provider when resolving dependencies.",
+    "Built with rtwKit dev 032506b. Update Rintawa Core to dev 3190d11 or a compatible build first."
   ],
   "format": 1,
   "license": "GPL-3.0-only",
   "name": "Execution",
   "package": {
-    "digest": "sha256:cbd725e173992c9ad95203d51c50c611b8f13eeb46c16eda3e78e9ec270dbf6c",
+    "digest": "sha256:f168bf4f589dc7c4ffbbc0f339a247fc6523cf3bf4339345df287211dc1508f0",
     "file": "package.rtw"
   },
   "previews": [
