@@ -1,12 +1,13 @@
 {
   "changes": [
-    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+    "Declares rintawa.scenes@2 so Packages can find this provider when resolving dependencies.",
+    "Built with rtwKit dev 032506b. Update Rintawa Core to dev 3190d11 or a compatible build first."
   ],
   "format": 1,
   "license": "GPL-3.0-only",
   "name": "Scenes",
   "package": {
-    "digest": "sha256:2073fff6aad0b495fd81708893b6daf57eb4faddffe34add450e5bb37482ff87",
+    "digest": "sha256:37c4533d92e9ebae7a8ba7e11fa2623eaa25112622d425847be52a2b6fbd5c85",
     "file": "package.rtw"
   },
   "previews": [
