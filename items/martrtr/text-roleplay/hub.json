@@ -1,13 +1,13 @@
 {
   "changes": [
-    "Align Translator and AI Provider with the signed rtwKit dev build bdb7e6f. Update General in Packages before creating a World.",
-    "Translate all imported greetings by default. Pause a translation to change languages or choose different fields."
+    "Includes the World UI workspace and matching extension builds. Update General from the same dev kit before creating a World.",
+    "Built with rtwKit dev 032506b. Update Rintawa Core to dev 3190d11 or a compatible build first."
   ],
   "format": 1,
   "license": "GPL-3.0-only",
   "name": "Text Roleplay",
   "package": {
-    "digest": "sha256:9b28b46c375f7b73bf816222e6fd35b25932f03b987fc4054ecb315a10b92b63",
+    "digest": "sha256:b13b0a651837f45b65a67c0ca8bed264f3e679505e43b0ccab533ca89ba80517",
     "file": "package.rtw"
   },
   "previews": [
