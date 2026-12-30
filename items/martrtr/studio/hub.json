@@ -1,0 +1,23 @@
+{
+  "changes": [
+    "Connect projects and rebuild extensions from Manage. Running the local rtw tool requires separate approval for native actions.",
+    "Built with rtwKit dev 032506b. Update Rintawa Core to dev 3190d11 or a compatible build first."
+  ],
+  "format": 1,
+  "license": "GPL-3.0-only",
+  "name": "Studio",
+  "package": {
+    "digest": "sha256:936c69ea881d8faea03d864720b194dd884f10e0dc8681ce6c1ef5c14f7b7bf3",
+    "file": "package.rtw"
+  },
+  "previews": [
+    "preview.png"
+  ],
+  "summary": "Connect local projects, rebuild extensions and prepare Hub listings. Only connect projects whose build commands you trust.",
+  "tags": [
+    "rtwkit",
+    "development",
+    "tools"
+  ],
+  "version": "0.1.0"
+}
