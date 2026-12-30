@@ -1,12 +1,13 @@
 {
   "changes": [
-    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+    "Declares rintawa.chat@1 so Packages can find this provider when resolving dependencies.",
+    "Built with rtwKit dev 032506b. Update Rintawa Core to dev 3190d11 or a compatible build first."
   ],
   "format": 1,
   "license": "GPL-3.0-only",
   "name": "Chat",
   "package": {
-    "digest": "sha256:2a013d1d621dffb22d6e5c517f33ec3f160eed5a452b4164cc518203d1b1c878",
+    "digest": "sha256:b71e7fd0da91ed3e7c0743b57ee28dd227fb959444993b76211c59af56ec929d",
     "file": "package.rtw"
   },
   "previews": [
