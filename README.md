@@ -6,9 +6,9 @@ Community content for [Rintawa](https://github.com/martrtr/rintawa). This reposi
 
 ## rtwKit
 
-[Browse the listings](items/martrtr) for 18 extensions and the Text Roleplay World template from [rtwKit dev cdd3f64](https://github.com/martrtr/rtwKit/tree/cdd3f648eb0bcf07324fd1d8dd19aeb6a629bf35). Each RTW is byte-for-byte the corresponding file from the signed recommended desktop kit. The browser shell has separate Linux and Windows builds.
+[Browse the listings](items/martrtr) for 20 extensions and the Text Roleplay World template from [rtwKit dev 032506b](https://github.com/martrtr/rtwKit/tree/032506bcffb5d3e3ad04d87cfb575f7978671c49). Each RTW matches the corresponding file in the signed recommended desktop kit. Web UI has separate Linux and Windows builds.
 
-Update Rintawa Core first. These builds use the [WebSocket and permission APIs in dev](https://github.com/martrtr/rintawa/tree/a52207b1919744ef8eb5f7b31d6004cece572acc). Open **Packages → Hub** to browse screenshots and download a package. Select **Install** to review access for the chosen target.
+Update Rintawa Core first. This kit was built with [Core dev 3190d11](https://github.com/martrtr/rintawa/tree/3190d11e95bbc171c49cc22c75a557fbd9cfe1a4). Open **Hub** to browse screenshots and download a package. Choose **Install** to review dependencies and access for General or a World. For example, when you add [Psychology](items/martrtr/memory), Packages can suggest providers for missing contracts from your library and Hub.
 
 ![RTW Hub in Packages](items/martrtr/package-manager/full-grid.png)
 
