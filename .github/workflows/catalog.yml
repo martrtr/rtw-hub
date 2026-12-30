@@ -15,7 +15,7 @@ concurrency:
   group: catalog-${{ github.ref_name }}
 
 env:
-  RTW_CLI_REV: cb0d2a79499506023b8e56a1faddb48d60990283
+  RTW_CLI_REV: ac6fc3201fcc5fe9d4c254eada34118bd306d27f
 
 jobs:
   check:
@@ -133,6 +133,8 @@ jobs:
     outputs:
       revision: ${{ steps.catalog.outputs.revision }}
       sequence: ${{ steps.catalog.outputs.sequence }}
+      previous_sequence: ${{ steps.catalog.outputs.previous_sequence }}
+      previous_revision: ${{ steps.catalog.outputs.previous_revision }}
     steps:
       - name: Find unpublished main revision
         id: catalog
@@ -142,16 +144,22 @@ jobs:
           revision=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
           latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest")
           tag=$(jq -er .tag_name <<< "$latest")
+          [[ "$tag" =~ ^snapshot-([1-9][0-9]{0,14})$ ]]
+          previous_sequence=${BASH_REMATCH[1]}
           published=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)
           if [[ "$revision" == "$published" ]] && jq -e '.assets[] | select(.name == "index.json" and .state == "uploaded")' <<< "$latest" >/dev/null; then
             echo "Catalog already published at $revision"
           else
-            [[ "$tag" =~ ^snapshot-([0-9]+)$ ]]
             # A queued or rerun workflow can have an older run number.
-            sequence=$(( BASH_REMATCH[1] + 1 ))
+            sequence=$(( previous_sequence + 1 ))
             if (( GITHUB_RUN_NUMBER > sequence )); then sequence=$GITHUB_RUN_NUMBER; fi
-            echo "sequence=$sequence" >> "$GITHUB_OUTPUT"
-            echo "revision=$revision" >> "$GITHUB_OUTPUT"
+            [[ "$published" =~ ^[0-9a-f]{40}$ ]]
+            {
+              echo "sequence=$sequence"
+              echo "revision=$revision"
+              echo "previous_sequence=$previous_sequence"
+              echo "previous_revision=$published"
+            } >> "$GITHUB_OUTPUT"
           fi
       - if: steps.catalog.outputs.revision != ''
         uses: actions/checkout@v5
@@ -171,17 +179,39 @@ jobs:
         with:
           toolchain: stable
           cache: false
+      - name: Fetch the previous published catalog
+        if: steps.catalog.outputs.revision != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS_SEQUENCE: ${{ steps.catalog.outputs.previous_sequence }}
+          PREVIOUS_REVISION: ${{ steps.catalog.outputs.previous_revision }}
+        run: |
+          mkdir previous
+          gh release download "snapshot-$PREVIOUS_SEQUENCE" --repo "$GITHUB_REPOSITORY" --pattern index.json --output - |
+            head -c 122881 > previous/index.json
+          pages=$(bash hub/.github/catalog-pages.sh previous/index.json "$PREVIOUS_SEQUENCE")
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/catalog.json?ref=$PREVIOUS_REVISION" |
+            head -c 16385 > previous/catalog.json
+          (( $(wc -c < previous/catalog.json) <= 16384 ))
+          while IFS=$'\t' read -r file digest bytes; do
+            gh release download objects --repo "$GITHUB_REPOSITORY" --pattern "$file" --output - |
+              head -c "$(( bytes + 1 ))" > "previous/$file"
+            (( $(wc -c < "previous/$file") == bytes ))
+          done <<< "$pages"
       - name: Build unsigned catalog and offline preview
         if: steps.catalog.outputs.revision != ''
         env:
           CATALOG_SEQUENCE: ${{ steps.catalog.outputs.sequence }}
+          PREVIOUS_SEQUENCE: ${{ steps.catalog.outputs.previous_sequence }}
         run: |
           cargo test --release --locked --manifest-path cli/Cargo.toml --test hub hub_media_are_local_typed_and_content_addressed
           cargo build --release --locked --manifest-path cli/Cargo.toml
           for publisher in hub/items/*; do
             jq -e --arg owner "${publisher##*/}" '.publishers[$owner] > 0' hub/catalog.json >/dev/null
           done
-          cli/target/release/rtw hub build hub --sequence "$CATALOG_SEQUENCE"
+          cli/target/release/rtw hub build hub --sequence "$CATALOG_SEQUENCE" \
+            --previous previous --previous-sequence "$PREVIOUS_SEQUENCE"
           cli/target/release/rtw hub preview hub
           jq -er '.manifest' dist/index.json | base64 --decode > manifest.json
           jq -e --argjson sequence "$CATALOG_SEQUENCE" \
@@ -267,4 +297,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CATALOG_REVISION: ${{ needs.prepare.outputs.revision }}
           CATALOG_SEQUENCE: ${{ needs.prepare.outputs.sequence }}
+          PREVIOUS_SEQUENCE: ${{ needs.prepare.outputs.previous_sequence }}
+          PREVIOUS_REVISION: ${{ needs.prepare.outputs.previous_revision }}
         run: bash .github/publish.sh dist

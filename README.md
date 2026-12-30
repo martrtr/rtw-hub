@@ -23,7 +23,7 @@ New to Git? [Propose a theme](https://github.com/martrtr/rtw-hub/issues/new?temp
 For a pull request, fork this repository, clone your fork and create a topic branch. Install the same CLI as CI with Rust 1.98 or later.
 
 ```sh
-cargo install --locked --git https://github.com/martrtr/rtw-cli --rev cb0d2a79499506023b8e56a1faddb48d60990283 rtw-cli
+cargo install --locked --git https://github.com/martrtr/rtw-cli --rev ac6fc3201fcc5fe9d4c254eada34118bd306d27f rtw-cli
 ```
 
 Sign in with GitHub CLI. Register your publisher once with `rtw hub claim`. Use the lowercase publisher printed by that command in place of `luna`.
@@ -61,6 +61,20 @@ A listing's ID is its path relative to `items/`, e.g. `martrtr/text-roleplay`. U
 * List up to eight screenshots or short clips in order, e.g. `"previews": ["overview.webp", "demo.webm"]`. Put all media beside `hub.json`. PNG, WebP, GIF and JPEG images can be up to 4 MiB and 3840 pixels per edge. MP4 and WebM clips can be up to 8 MiB each. For MP4, H.264 in 4:2:0 is a good option for browser playback. Check playback in the offline gallery. Remove personal data before sharing. For background providers, describe the consuming workflow shown.
 * When package bytes change, update `changes`. The digest distinguishes rebuilds with the same version. Preserve the publisher, path, content type, platform and extension ID.
 
+### Sharing a World setup
+
+Use a World template to share a working set of extensions. Start with a clean
+World, configure the intended extensions, stop it and choose **Export World**.
+The archive includes saved World data. Review it for private content and
+check redistribution rights for every included package and asset.
+
+Try importing the exported RTW in a separate Rintawa Home. Check that the
+required General builds are available, review the permission requests, and
+start the new World. Describe any additional setup in the listing. Then use
+`rtw hub new publisher/name --from /path/to/world.rtw` and follow the normal
+submission steps above. A catalog listing cannot grant access on the user's
+machine.
+
 ### Color themes
 
 A `rintawa.ui.theme@1` package contains exactly `rtw.toml` and `theme.json`. The theme specifies `mode` (`light` or `dark`) and a `palette` of semantic colors in `#RRGGBB` or `#RRGGBBAA` notation. Use keys supported by the intended appearance provider. Test normal, muted, selected and accent text on their actual backgrounds. No CSS, scripts or external URLs are accepted as colors.
@@ -72,7 +86,15 @@ rtw hub build --out dist
 rtw hub preview --out gallery.html
 ```
 
-The local index is unsigned. Production publishes immutable objects by SHA-256 before releasing the signed root. Download the latest `index.json` and referenced files into one directory. Pin the [public key](hub.pub) through an independent trusted channel first.
+The signed catalog can retain up to five earlier builds of a listing, newest first. Publication derives history from the previous published snapshot when the listing, package identity and publisher's numeric account ID are unchanged. Earlier builds can be downloaded manually, including rebuilds with the same version. Authors submit only the current build.
+
+For extensions, `history[].contracts` records the declaration from the signed catalog for that exact build. Publication can omit older declarations to fit catalog size limits. A missing declaration means the dependencies are unknown. An empty declaration means the author listed no required contracts.
+
+For World templates, the CLI derives the optional `worldExtensions` list from enabled components in the current archive. Each entry pairs an extension manifest ID (`subject`) with an embedded build (`digest`). The catalog counts each build once and excludes disabled slots, unused archives and Host prerequisites. If the full set cannot be identified or does not fit, the list is absent. An empty list means there are no enabled extensions. Do not add this field to `hub.json`.
+
+Maintainers can withdraw exact digests in the optional top-level `"withdrawn": ["sha256:…"]` array in `catalog.json`. A withdrawn digest cannot be current and is removed from history. Removing a listing ends its history. Withdrawals remove authorization from the new catalog and leave stored archives and existing installations in place.
+
+The local index is unsigned. Production publishes immutable objects by SHA-256 before releasing the signed root. Download the latest `index.json` and referenced files into one directory. Pin the [public key](hub.pub) through an independent trusted channel first. Use the [CLI revision pinned by Catalog](.github/workflows/catalog.yml) or later to verify snapshots containing earlier builds.
 
 ```sh
 rtw hub verify snapshot --key hub.pub --source rtw-hub --channel main --minimum 1
