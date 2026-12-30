@@ -23,7 +23,7 @@ New to Git? [Propose a theme](https://github.com/martrtr/rtw-hub/issues/new?temp
 For a pull request, fork this repository, clone your fork and create a topic branch. Install the same CLI as CI with Rust 1.98 or later.
 
 ```sh
-cargo install --locked --git https://github.com/martrtr/rtw-cli --rev cb0d2a79499506023b8e56a1faddb48d60990283 rtw-cli
+cargo install --locked --git https://github.com/martrtr/rtw-cli --rev ac6fc3201fcc5fe9d4c254eada34118bd306d27f rtw-cli
 ```
 
 Sign in with GitHub CLI. Register your publisher once with `rtw hub claim`. Use the lowercase publisher printed by that command in place of `luna`.
@@ -60,6 +60,20 @@ A listing's ID is its path relative to `items/`, e.g. `martrtr/text-roleplay`. U
 * The Hub uses the RTW icon from `package-presentation.json` by default. To override the listing avatar, add `"avatar": "avatar.webp"` to `hub.json`. Use PNG, WebP, GIF or JPEG up to 256 KiB and 1024 pixels per edge.
 * List up to eight screenshots or short clips in order, e.g. `"previews": ["overview.webp", "demo.webm"]`. Put all media beside `hub.json`. PNG, WebP, GIF and JPEG images can be up to 4 MiB and 3840 pixels per edge. MP4 and WebM clips can be up to 8 MiB each. For MP4, H.264 in 4:2:0 is a good option for browser playback. Check playback in the offline gallery. Remove personal data before sharing. For background providers, describe the consuming workflow shown.
 * When package bytes change, update `changes`. The digest distinguishes rebuilds with the same version. Preserve the publisher, path, content type, platform and extension ID.
+
+### Sharing a World setup
+
+Use a World template to share a working set of extensions. Start with a clean
+World, configure the intended extensions, stop it and choose **Export World**.
+The archive includes saved World data. Review it for private content and
+check redistribution rights for every included package and asset.
+
+Try importing the exported RTW in a separate Rintawa Home. Check that the
+required General builds are available, review the permission requests, and
+start the new World. Describe any additional setup in the listing. Then use
+`rtw hub new publisher/name --from /path/to/world.rtw` and follow the normal
+submission steps above. A catalog listing cannot grant access on the user's
+machine.
 
 ### Color themes
 
