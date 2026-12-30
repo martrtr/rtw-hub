@@ -1,12 +1,12 @@
 {
   "changes": [
-    "First Hub release from rtwKit dev cdd3f648eb. Requires Rintawa dev a52207b191 or a compatible runtime."
+    "Built with rtwKit dev 032506b. Update Rintawa Core to dev 3190d11 or a compatible build first."
   ],
   "format": 1,
   "license": "GPL-3.0-only",
   "name": "Narrative policy",
   "package": {
-    "digest": "sha256:975a289901a135bb2a27a929e4affb0c4d01ce44563d7c63b5e2461a133aa7a1",
+    "digest": "sha256:1fcac55901ecd5edeb34bb46ee35107f251abe0ec68d7a6b0c26efb573769262",
     "file": "package.rtw"
   },
   "previews": [
